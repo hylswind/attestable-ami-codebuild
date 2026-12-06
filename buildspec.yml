@@ -1,0 +1,42 @@
+version: 0.2
+
+# Builds an Attestable AMI raw disk image with KIWI NG and links the build to
+# the image's reference measurements (PCR4 / PCR7 / PCR12).
+#
+# Required project environment variable:
+#   ARTIFACT_BUCKET   S3 bucket that receives the raw image and measurements
+#
+# Optional:
+#   ARTIFACT_PREFIX   key prefix inside the bucket (default: builds)
+#   SKIP_DEV_REMOUNT  set to 1 to skip the /dev remount done for container builds
+
+env:
+  exported-variables:
+    - PCR4
+    - PCR7
+    - PCR12
+    - PCR_HASH_ALGORITHM
+    - RAW_IMAGE_SHA256
+    - RAW_IMAGE_S3_URI
+    - PCR_MEASUREMENTS_S3_URI
+    - MANIFEST_S3_URI
+
+phases:
+  install:
+    commands:
+      - bash scripts/install-deps.sh
+  build:
+    commands:
+      - bash scripts/build-image.sh
+  post_build:
+    commands:
+      # Stop here if the build phase failed (post_build runs even on failure).
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = "1"
+      - bash scripts/publish.sh
+      # Load the values into this shell so CodeBuild records them as
+      # exportedEnvironmentVariables on the build.
+      - set -a && . ./out/exports.env && set +a
+      - echo "PCR4=$PCR4"
+      - echo "PCR7=$PCR7"
+      - echo "PCR12=$PCR12"
+      - echo "RAW_IMAGE_S3_URI=$RAW_IMAGE_S3_URI"
