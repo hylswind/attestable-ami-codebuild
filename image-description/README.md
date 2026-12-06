@@ -1,22 +1,24 @@
-# 自訂 image description(選用)
+# Custom image description (optional)
 
-這個目錄留空時,build 會直接使用 AWS 提供的範例:
+While this directory is empty, the build uses the AWS sample description:
 
 ```
 /usr/share/kiwi-image-descriptions-examples/al2023/attestable-image-example
 ```
 
-要自訂映像內容時,把範例整份複製進來再修改(上游在
+To customize the image, copy the whole sample here and edit it (upstream:
 https://github.com/amazonlinux/kiwi-image-descriptions-examples):
 
 ```
 image-description/
-├── *.kiwi 或 config.xml
-├── edit_boot_install.sh    ← 必須保留
+├── *.kiwi or config.xml
+├── edit_boot_install.sh    <- must be kept
 └── ...
 ```
 
-`edit_boot_install.sh` 會在建置時對 UKI 執行 `nitro-tpm-pcr-compute`,
-產生 `pcr_measurements.json`。少了它就沒有 PCR,build 會失敗。
+`edit_boot_install.sh` runs `nitro-tpm-pcr-compute` against the UKI at build
+time and writes `pcr_measurements.json`. Without it there are no PCRs and the
+build fails.
 
-只要目錄裡出現 `*.kiwi` 或 `config.xml`,build 就會改用這裡的 description。
+As soon as this directory contains a `*.kiwi` file or `config.xml`, the build
+uses the description here instead of the sample.
