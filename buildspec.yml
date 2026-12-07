@@ -3,11 +3,14 @@ version: 0.2
 # Builds an Attestable AMI raw disk image with KIWI NG and links the build to
 # the image's reference measurements (PCR4 / PCR7 / PCR12).
 #
-# Required project environment variable:
-#   ARTIFACT_BUCKET   S3 bucket that receives the raw image and measurements
+# The raw image, pcr_measurements.json and manifest.json are handed to
+# CodeBuild as the build artifact. Configure the project's Artifacts as
+# Amazon S3 with packaging = Zip so that CodeBuild computes and records the
+# artifact's SHA-256 itself.
+#
+# No project environment variables are required.
 #
 # Optional:
-#   ARTIFACT_PREFIX   key prefix inside the bucket (default: builds)
 #   SKIP_DEV_REMOUNT  set to 1 to skip the /dev remount done for container builds
 
 env:
@@ -16,10 +19,8 @@ env:
     - PCR7
     - PCR12
     - PCR_HASH_ALGORITHM
+    - RAW_IMAGE_FILE
     - RAW_IMAGE_SHA256
-    - RAW_IMAGE_S3_URI
-    - PCR_MEASUREMENTS_S3_URI
-    - MANIFEST_S3_URI
 
 phases:
   install:
@@ -32,11 +33,16 @@ phases:
     commands:
       # Stop here if the build phase failed (post_build runs even on failure).
       - test "$CODEBUILD_BUILD_SUCCEEDING" = "1"
-      - bash scripts/publish.sh
+      - bash scripts/collect-outputs.sh
       # Load the values into this shell so CodeBuild records them as
       # exportedEnvironmentVariables on the build.
-      - set -a && . ./out/exports.env && set +a
+      - set -a && . ./exports.env && set +a
       - echo "PCR4=$PCR4"
       - echo "PCR7=$PCR7"
       - echo "PCR12=$PCR12"
-      - echo "RAW_IMAGE_S3_URI=$RAW_IMAGE_S3_URI"
+      - echo "RAW_IMAGE_SHA256=$RAW_IMAGE_SHA256"
+
+artifacts:
+  base-directory: out
+  files:
+    - '**/*'

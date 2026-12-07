@@ -73,7 +73,7 @@ if [ ! -s "$PCR_FILE" ]; then
   exit 1
 fi
 
-# Let the non-root publish step read the outputs if kiwi ran through sudo.
+# Let a non-root collect step read the outputs if kiwi ran through sudo.
 $SUDO chmod a+r "${RAW_FILES[0]}" "$PCR_FILE"
 
 echo "Raw image:    ${RAW_FILES[0]}"

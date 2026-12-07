@@ -2,13 +2,19 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "UploadBuildOutputs",
+      "Sid": "UploadBuildArtifacts",
       "Effect": "Allow",
       "Action": [
         "s3:PutObject",
-        "s3:AbortMultipartUpload"
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation"
       ],
-      "Resource": "arn:aws:s3:::REPLACE_WITH_YOUR_BUCKET/builds/*"
+      "Resource": [
+        "arn:aws:s3:::REPLACE_WITH_YOUR_BUCKET",
+        "arn:aws:s3:::REPLACE_WITH_YOUR_BUCKET/*"
+      ]
     }
   ]
 }
